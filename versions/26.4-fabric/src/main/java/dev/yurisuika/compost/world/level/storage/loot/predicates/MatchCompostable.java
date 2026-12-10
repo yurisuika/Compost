@@ -8,7 +8,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +22,7 @@ public record MatchCompostable(Optional<ItemPredicate> predicate) implements Loo
     }
 
     @Override
-    public @Nullable Boolean constantValue(ConstantConditionEvaluationContext context) {
+    public Boolean constantValue(ConstantConditionEvaluationContext context) {
         return null;
     }
 

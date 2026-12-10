@@ -29,7 +29,6 @@ loom {
 
     mixin {
         useLegacyMixinAp = false
-        defaultRefmapName = "${property("mod.id")}.refmap.json"
     }
 }
 

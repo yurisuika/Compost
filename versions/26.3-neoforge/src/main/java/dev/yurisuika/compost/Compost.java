@@ -2,12 +2,14 @@ package dev.yurisuika.compost;
 
 import dev.yurisuika.compost.world.level.block.entity.CompostBlockEntityType;
 import dev.yurisuika.compost.world.level.storage.loot.parameters.CompostLootContextParamSets;
+import dev.yurisuika.compost.world.level.storage.loot.parameters.CompostLootContextParams;
 import dev.yurisuika.compost.world.level.storage.loot.predicates.MatchCompostable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.RegisterLootContextParamsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +22,11 @@ public class Compost {
 
     @EventBusSubscriber(modid = MOD_ID)
     public static class ModEvents {
+
+        @SubscribeEvent
+        public static void registerLootContextParams(RegisterLootContextParamsEvent event) {
+            event.register(CompostLootContextParams.COMPOSTABLES);
+        }
 
         @SubscribeEvent
         public static void registerLootContextKeySets(RegisterEvent event) {

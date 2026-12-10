@@ -33,13 +33,21 @@ minecraft {
         configureEach {
             workingDir.convention(layout.projectDirectory.dir("run"))
             args("--mixin.config", "${property("mod.id")}.mixins.json")
+
+            mods {
+                create("${property("mod.id")}") {
+                    source(sourceSets.main.get())
+                }
+            }
         }
 
-        register("datagen") {
-            args("--all")
-            args("--mod", "${property("mod.id")}")
-            args("--output", project.file("src/generated/resources").absolutePath)
-            args("--existing", project.file("src/main/resources").absolutePath)
+        register("data") {
+            args(
+                "--all",
+                "--mod", "${property("mod.id")}",
+                "--output", project.file("src/generated/resources").absolutePath,
+                "--existing", project.file("src/main/resources").absolutePath
+            )
         }
     }
 }
