@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import dev.yurisuika.compost.world.level.storage.loot.parameters.CompostLootContextParams;
 import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
@@ -14,8 +15,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
-public record MatchCompostable(ItemPredicate predicate) implements LootItemCondition {
+public record MatchCompostable(ItemPredicate predicate, boolean matchAll) implements LootItemCondition {
 
     @Override
     public LootItemConditionType getType() {
@@ -30,31 +32,34 @@ public record MatchCompostable(ItemPredicate predicate) implements LootItemCondi
     @Override
     public boolean test(LootContext context) {
         List<ItemStack> stacks = context.getParamOrNull(CompostLootContextParams.COMPOSTABLES);
+        Predicate<ItemStack> matchesCondition = itemStack -> (itemStack != null) && predicate.matches(itemStack);
 
-        if (stacks != null) {
-            for (ItemStack itemStack : stacks) {
-                if (itemStack != null && predicate.matches(itemStack)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return (stacks != null && !stacks.isEmpty()) && (matchAll ? stacks.stream().allMatch(matchesCondition) : stacks.stream().anyMatch(matchesCondition));
     }
 
     public static Builder compostableMatches(ItemPredicate.Builder builder) {
-        return () -> new MatchCompostable(builder.build());
+        return compostableMatches(builder, false);
+    }
+
+    public static Builder compostableMatches(ItemPredicate.Builder builder, boolean matchAll) {
+        return () -> new MatchCompostable(builder.build(), matchAll);
     }
 
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<MatchCompostable> {
 
         @Override
-        public void serialize(JsonObject json, MatchCompostable compostable, JsonSerializationContext context) {
-            json.add("predicate", compostable.predicate.serializeToJson());
+        public void serialize(JsonObject json, MatchCompostable value, JsonSerializationContext context) {
+            json.add("predicate", value.predicate().serializeToJson());
+            if (value.matchAll()) {
+                json.addProperty("match_all", true);
+            }
         }
 
         @Override
         public MatchCompostable deserialize(JsonObject json, JsonDeserializationContext context) {
-            return new MatchCompostable(ItemPredicate.fromJson(json.get("predicate")));
+            ItemPredicate predicate = ItemPredicate.fromJson(GsonHelper.getAsJsonObject(json, "predicate"));
+            boolean matchAll = GsonHelper.getAsBoolean(json, "match_all", false);
+            return new MatchCompostable(predicate, matchAll);
         }
 
     }

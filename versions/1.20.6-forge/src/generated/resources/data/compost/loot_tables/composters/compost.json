@@ -6,31 +6,43 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:dirt",
-          "weight": 2
+          "name": "minecraft:dirt"
         },
         {
           "type": "minecraft:item",
           "conditions": [
             {
-              "condition": "minecraft:any_of",
-              "terms": [
-                {
-                  "condition": "compost:match_compostable",
-                  "predicate": {
-                    "items": "#minecraft:saplings"
-                  }
-                },
-                {
-                  "condition": "compost:match_compostable",
-                  "predicate": {
-                    "items": "#minecraft:leaves"
-                  }
-                }
-              ]
+              "condition": "compost:match_compostable",
+              "predicate": {
+                "items": "#minecraft:saplings"
+              },
+              "match_all": true
             }
           ],
-          "name": "minecraft:coarse_dirt"
+          "name": "minecraft:coarse_dirt",
+          "weight": 5
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "chance": 0.5,
+          "condition": "minecraft:random_chance"
+        },
+        {
+          "condition": "compost:match_compostable",
+          "predicate": {
+            "items": "#minecraft:saplings"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:stick"
         }
       ],
       "rolls": 1.0
@@ -49,6 +61,29 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:bone_meal"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "compost:match_compostable",
+          "predicate": {
+            "items": [
+              "minecraft:glistering_melon_slice",
+              "minecraft:golden_carrot",
+              "minecraft:golden_apple",
+              "minecraft:enchanted_golden_apple"
+            ]
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_nugget"
         }
       ],
       "rolls": 1.0
@@ -158,5 +193,5 @@
       }
     }
   ],
-  "random_sequence": "compost:composter"
+  "random_sequence": "compost:composters/compost"
 }

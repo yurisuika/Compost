@@ -11,7 +11,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.predicates.AlternativeLootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.predicates.WeatherCheck;
@@ -28,19 +27,27 @@ public class ComposterLoot implements Consumer<BiConsumer<ResourceLocation, Loot
         output.accept(CompostLootTables.COMPOSTERS_COMPOST, LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .add(LootItem.lootTableItem(Items.DIRT)
-                                .setWeight(2))
+                        .add(LootItem.lootTableItem(Items.DIRT))
                         .add(LootItem.lootTableItem(Items.COARSE_DIRT)
-                                .when(AlternativeLootItemCondition.alternative(
-                                        MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                                .of(ItemTags.SAPLINGS)),
-                                        MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                                .of(ItemTags.LEAVES))))))
+                                .setWeight(5)
+                                .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
+                                        .of(ItemTags.SAPLINGS), true))))
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .when(LootItemRandomChanceCondition.randomChance(0.5F))
+                        .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
+                                .of(ItemTags.SAPLINGS)))
+                        .add(LootItem.lootTableItem(Items.STICK)))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
                                 .of(Items.WHEAT_SEEDS, Items.POTATO, Items.CARROT, Items.BEETROOT_SEEDS)))
                         .add(LootItem.lootTableItem(Items.BONE_MEAL)))
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
+                                .of(Items.GLISTERING_MELON_SLICE, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE)))
+                        .add(LootItem.lootTableItem(Items.GOLD_NUGGET)))
                 .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(1.0F, 2.0F))
                         .when(LootItemRandomChanceCondition.randomChance(0.25F))

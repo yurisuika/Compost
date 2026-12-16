@@ -8,6 +8,7 @@ import net.minecraft.data.loot.LootTableProvider;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public class CompostLootTableProvider extends LootTableProvider {
 

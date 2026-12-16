@@ -24,14 +24,17 @@ public class ComposterLoot implements Consumer<BiConsumer<ResourceLocation, Loot
         output.accept(CompostLootTables.COMPOSTERS_COMPOST, LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantIntValue.exactly(1))
-                        .add(LootItem.lootTableItem(Items.DIRT)
-                                .setWeight(2))
+                        .add(LootItem.lootTableItem(Items.DIRT))
                         .add(LootItem.lootTableItem(Items.COARSE_DIRT)
-                                .when(AlternativeLootItemCondition.alternative(
-                                        MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                                .of(ItemTags.SAPLINGS)),
-                                        MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                                .of(ItemTags.LEAVES))))))
+                                .setWeight(5)
+                                .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
+                                        .of(ItemTags.SAPLINGS), true))))
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantIntValue.exactly(1))
+                        .when(LootItemRandomChanceCondition.randomChance(0.5F))
+                        .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
+                                .of(ItemTags.SAPLINGS)))
+                        .add(LootItem.lootTableItem(Items.STICK)))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantIntValue.exactly(1))
                         .when(AlternativeLootItemCondition.alternative(
@@ -44,6 +47,18 @@ public class ComposterLoot implements Consumer<BiConsumer<ResourceLocation, Loot
                                 MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
                                         .of(Items.BEETROOT_SEEDS))))
                         .add(LootItem.lootTableItem(Items.BONE_MEAL)))
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantIntValue.exactly(1))
+                        .when(AlternativeLootItemCondition.alternative(
+                                MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
+                                        .of(Items.GLISTERING_MELON_SLICE)),
+                                MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
+                                        .of(Items.GOLDEN_CARROT)),
+                                MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
+                                        .of(Items.GOLDEN_APPLE)),
+                                MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
+                                        .of(Items.ENCHANTED_GOLDEN_APPLE))))
+                        .add(LootItem.lootTableItem(Items.GOLD_NUGGET)))
                 .withPool(LootPool.lootPool()
                         .setRolls(RandomValueBounds.between(1.0F, 2.0F))
                         .when(LootItemRandomChanceCondition.randomChance(0.25F))
