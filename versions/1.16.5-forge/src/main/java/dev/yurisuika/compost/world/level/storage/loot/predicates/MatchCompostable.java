@@ -20,10 +20,11 @@ import java.util.function.Predicate;
 public class MatchCompostable implements LootItemCondition {
 
     private final ItemPredicate predicate;
-    private final boolean matchAll = false;
+    private final boolean matchAll;
 
     public MatchCompostable(ItemPredicate predicate, boolean matchAll) {
         this.predicate = predicate;
+        this.matchAll = matchAll;
     }
 
     public ItemPredicate predicate() {
