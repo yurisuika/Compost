@@ -1,38 +1,38 @@
 package dev.yurisuika.compost.world.level.storage.loot.predicates;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.google.gson.*;
 import dev.yurisuika.compost.world.level.storage.loot.parameters.CompostLootContextParams;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 public class MatchCompostable implements LootItemCondition {
 
-    private final ItemPredicate predicate;
-    private final boolean requireOnly;
+    private final List<ItemPredicate> predicates;
+    private final MatchMode mode;
 
-    public MatchCompostable(ItemPredicate predicate, boolean requireOnly) {
-        this.predicate = predicate;
-        this.requireOnly = requireOnly;
+    public MatchCompostable(List<ItemPredicate> predicates, MatchMode mode) {
+        this.predicates = predicates;
+        this.mode = mode;
     }
 
-    public ItemPredicate predicate() {
-        return predicate;
+    public List<ItemPredicate> predicates() {
+        return predicates;
     }
 
-    public boolean requireOnly() {
-        return requireOnly;
+    public MatchMode mode() {
+        return mode;
     }
 
     @Override
@@ -58,36 +58,82 @@ public class MatchCompostable implements LootItemCondition {
             return false;
         }
 
-        if (requireOnly && !validStacks.stream().allMatch(predicate::matches)) {
-            return false;
+        switch (this.mode) {
+            case ALL_ONLY:
+                return onlyListedItems(validStacks) && matchesAllItems(validStacks);
+            case ALL:
+                return matchesAllItems(validStacks);
+            case ANY_ONLY:
+                return onlyListedItems(validStacks);
+            case ANY:
+            default:
+                return predicates.stream().anyMatch(predicate -> validStacks.stream().anyMatch(predicate::matches));
         }
-
-        return validStacks.stream().anyMatch(predicate::matches);
     }
 
-    public static Builder compostableMatches(ItemPredicate.Builder builder) {
-        return compostableMatches(builder, false);
+    private boolean onlyListedItems(List<ItemStack> validStacks) {
+        return validStacks.stream().allMatch(itemStack -> predicates.stream().anyMatch(predicate -> predicate.matches(itemStack)));
     }
 
-    public static Builder compostableMatches(ItemPredicate.Builder builder, boolean requireOnly) {
-        return () -> new MatchCompostable(builder.build(), requireOnly);
+    private boolean matchesAllItems(List<ItemStack> validStacks) {
+        return predicates.stream().allMatch(predicate -> validStacks.stream().anyMatch(predicate::matches));
+    }
+
+    public static Builder compostableMatches(ItemPredicate.Builder... builders) {
+        return compostableMatches(MatchMode.ANY, builders);
+    }
+
+    public static LootItemCondition.Builder compostableMatches(MatchMode mode, ItemPredicate.Builder... builders) {
+        List<ItemPredicate> predicates = Arrays.stream(builders).map(ItemPredicate.Builder::build).collect(Collectors.toList());
+        return () -> new MatchCompostable(predicates, mode);
     }
 
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<MatchCompostable> {
 
         @Override
         public void serialize(JsonObject json, MatchCompostable value, JsonSerializationContext context) {
-            json.add("predicate", value.predicate().serializeToJson());
-            if (value.requireOnly()) {
-                json.addProperty("require_only", true);
+            JsonArray predicates = new JsonArray();
+            for (ItemPredicate predicate : value.predicates()) {
+                predicates.add(predicate.serializeToJson());
             }
+            json.add("predicates", predicates);
+            json.addProperty("mode", value.mode().getSerializedName());
         }
 
         @Override
         public MatchCompostable deserialize(JsonObject json, JsonDeserializationContext context) {
-            ItemPredicate predicate = ItemPredicate.fromJson(GsonHelper.getAsJsonObject(json, "predicate"));
-            boolean requireOnly = GsonHelper.getAsBoolean(json, "require_only", false);
-            return new MatchCompostable(predicate, requireOnly);
+            ItemPredicate[] predicates = ItemPredicate.fromJsonArray(json.get("predicates"));
+            MatchMode mode = MatchMode.getByName(GsonHelper.getAsString(json, "mode", "any"));
+            return new MatchCompostable(Arrays.asList(predicates), mode);
+        }
+
+    }
+
+    public enum MatchMode implements StringRepresentable {
+
+        ANY("any"),
+        ANY_ONLY("any_only"),
+        ALL("all"),
+        ALL_ONLY("all_only");
+
+        private final String name;
+
+        MatchMode(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+
+        public static MatchMode getByName(String name) {
+            for (MatchMode mode : values()) {
+                if (mode.name.equals(name)) {
+                    return mode;
+                }
+            }
+            throw new JsonSyntaxException("Invalid match mode: " + name);
         }
 
     }

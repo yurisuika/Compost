@@ -31,23 +31,28 @@ public record ComposterLoot(HolderLookup.Provider registries) implements LootTab
                         .add(LootItem.lootTableItem(Items.DIRT))
                         .add(LootItem.lootTableItem(Items.COARSE_DIRT)
                                 .setWeight(5)
-                                .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                        .of(registries.lookupOrThrow(Registries.ITEM), ItemTags.SAPLINGS), false, true))))
+                                .when(MatchCompostable.compostableMatches(
+                                        MatchCompostable.MatchMode.ANY_ONLY,
+                                        ItemPredicate.Builder.item()
+                                                .of(registries.lookupOrThrow(Registries.ITEM), ItemTags.SAPLINGS)))))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .when(LootItemRandomChanceCondition.randomChance(0.5F))
-                        .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                .of(registries.lookupOrThrow(Registries.ITEM), ItemTags.SAPLINGS)))
+                        .when(MatchCompostable.compostableMatches(
+                                ItemPredicate.Builder.item()
+                                        .of(registries.lookupOrThrow(Registries.ITEM), ItemTags.SAPLINGS)))
                         .add(LootItem.lootTableItem(Items.STICK)))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                .of(registries.lookupOrThrow(Registries.ITEM), ItemTags.VILLAGER_PLANTABLE_SEEDS)))
+                        .when(MatchCompostable.compostableMatches(
+                                ItemPredicate.Builder.item()
+                                        .of(registries.lookupOrThrow(Registries.ITEM), ItemTags.VILLAGER_PLANTABLE_SEEDS)))
                         .add(LootItem.lootTableItem(Items.BONE_MEAL)))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                .of(registries.lookupOrThrow(Registries.ITEM), Items.GLISTERING_MELON_SLICE, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_DANDELION)))
+                        .when(MatchCompostable.compostableMatches(
+                                ItemPredicate.Builder.item()
+                                        .of(registries.lookupOrThrow(Registries.ITEM), Items.GLISTERING_MELON_SLICE, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_DANDELION)))
                         .add(LootItem.lootTableItem(Items.GOLD_NUGGET)))
                 .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(1.0F, 2.0F))
@@ -55,29 +60,35 @@ public record ComposterLoot(HolderLookup.Provider registries) implements LootTab
                         .add(LootItem.lootTableItem(Items.BROWN_MUSHROOM)
                                 .when(AnyOfCondition.anyOf(
                                         AllOfCondition.allOf(
-                                                LocationCheck.checkLocation(LocationPredicate.Builder.location()
-                                                        .setDimension(Level.OVERWORLD)
-                                                        .setCanSeeSky(true)),
+                                                LocationCheck.checkLocation(
+                                                        LocationPredicate.Builder.location()
+                                                                .setDimension(Level.OVERWORLD)
+                                                                .setCanSeeSky(true)),
                                                 WeatherCheck.weather()
                                                         .setRaining(true)),
-                                        MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                                .of(registries.lookupOrThrow(Registries.ITEM), Items.BROWN_MUSHROOM)))))
+                                        MatchCompostable.compostableMatches(
+                                                ItemPredicate.Builder.item()
+                                                        .of(registries.lookupOrThrow(Registries.ITEM), Items.BROWN_MUSHROOM)))))
                         .add(LootItem.lootTableItem(Items.RED_MUSHROOM)
                                 .when(AnyOfCondition.anyOf(
                                         AllOfCondition.allOf(
-                                                LocationCheck.checkLocation(LocationPredicate.Builder.location()
-                                                        .setDimension(Level.OVERWORLD)
-                                                        .setCanSeeSky(true)),
+                                                LocationCheck.checkLocation(
+                                                        LocationPredicate.Builder.location()
+                                                                .setDimension(Level.OVERWORLD)
+                                                                .setCanSeeSky(true)),
                                                 WeatherCheck.weather()
                                                         .setRaining(true)),
-                                        MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                                .of(registries.lookupOrThrow(Registries.ITEM), Items.RED_MUSHROOM)))))
+                                        MatchCompostable.compostableMatches(
+                                                ItemPredicate.Builder.item()
+                                                        .of(registries.lookupOrThrow(Registries.ITEM), Items.RED_MUSHROOM)))))
                         .add(LootItem.lootTableItem(Items.WARPED_FUNGUS)
-                                .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                        .of(registries.lookupOrThrow(Registries.ITEM), Items.WARPED_FUNGUS))))
+                                .when(MatchCompostable.compostableMatches(
+                                        ItemPredicate.Builder.item()
+                                                .of(registries.lookupOrThrow(Registries.ITEM), Items.WARPED_FUNGUS))))
                         .add(LootItem.lootTableItem(Items.CRIMSON_FUNGUS)
-                                .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                        .of(registries.lookupOrThrow(Registries.ITEM), Items.CRIMSON_FUNGUS))))));
+                                .when(MatchCompostable.compostableMatches(
+                                        ItemPredicate.Builder.item()
+                                                .of(registries.lookupOrThrow(Registries.ITEM), Items.CRIMSON_FUNGUS))))));
     }
 
 }

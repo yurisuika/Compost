@@ -14,10 +14,12 @@
           "conditions": [
             {
               "condition": "compost:match_compostable",
-              "predicate": {
-                "tag": "minecraft:saplings"
-              },
-              "require_only": true
+              "predicates": [
+                {
+                  "tag": "minecraft:saplings"
+                }
+              ],
+              "mode": "any_only"
             }
           ],
           "weight": 5,
@@ -41,9 +43,11 @@
         },
         {
           "condition": "compost:match_compostable",
-          "predicate": {
-            "tag": "minecraft:saplings"
-          }
+          "predicates": [
+            {
+              "tag": "minecraft:saplings"
+            }
+          ]
         }
       ]
     },
@@ -58,31 +62,19 @@
       ],
       "conditions": [
         {
-          "condition": "minecraft:alternative",
-          "terms": [
+          "condition": "compost:match_compostable",
+          "predicates": [
             {
-              "condition": "compost:match_compostable",
-              "predicate": {
-                "item": "minecraft:wheat_seeds"
-              }
+              "item": "minecraft:wheat_seeds"
             },
             {
-              "condition": "compost:match_compostable",
-              "predicate": {
-                "item": "minecraft:potato"
-              }
+              "item": "minecraft:potato"
             },
             {
-              "condition": "compost:match_compostable",
-              "predicate": {
-                "item": "minecraft:carrot"
-              }
+              "item": "minecraft:carrot"
             },
             {
-              "condition": "compost:match_compostable",
-              "predicate": {
-                "item": "minecraft:beetroot_seeds"
-              }
+              "item": "minecraft:beetroot_seeds"
             }
           ]
         }
@@ -99,31 +91,19 @@
       ],
       "conditions": [
         {
-          "condition": "minecraft:alternative",
-          "terms": [
+          "condition": "compost:match_compostable",
+          "predicates": [
             {
-              "condition": "compost:match_compostable",
-              "predicate": {
-                "item": "minecraft:glistering_melon_slice"
-              }
+              "item": "minecraft:glistering_melon_slice"
             },
             {
-              "condition": "compost:match_compostable",
-              "predicate": {
-                "item": "minecraft:golden_carrot"
-              }
+              "item": "minecraft:golden_carrot"
             },
             {
-              "condition": "compost:match_compostable",
-              "predicate": {
-                "item": "minecraft:golden_apple"
-              }
+              "item": "minecraft:golden_apple"
             },
             {
-              "condition": "compost:match_compostable",
-              "predicate": {
-                "item": "minecraft:enchanted_golden_apple"
-              }
+              "item": "minecraft:enchanted_golden_apple"
             }
           ]
         }

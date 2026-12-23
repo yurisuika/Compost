@@ -30,49 +30,60 @@ public class ComposterLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.DIRT))
                         .add(LootItem.lootTableItem(Items.COARSE_DIRT)
                                 .setWeight(5)
-                                .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                        .of(ItemTags.SAPLINGS), false, true))))
+                                .when(MatchCompostable.compostableMatches(
+                                        MatchCompostable.MatchMode.ANY_ONLY,
+                                        ItemPredicate.Builder.item()
+                                                .of(ItemTags.SAPLINGS)))))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .when(LootItemRandomChanceCondition.randomChance(0.5F))
-                        .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                .of(ItemTags.SAPLINGS)))
+                        .when(MatchCompostable.compostableMatches(
+                                ItemPredicate.Builder.item()
+                                        .of(ItemTags.SAPLINGS)))
                         .add(LootItem.lootTableItem(Items.STICK)))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                .of(Items.WHEAT_SEEDS, Items.POTATO, Items.CARROT, Items.BEETROOT_SEEDS)))
+                        .when(MatchCompostable.compostableMatches(
+                                ItemPredicate.Builder.item()
+                                        .of(Items.WHEAT_SEEDS, Items.POTATO, Items.CARROT, Items.BEETROOT_SEEDS)))
                         .add(LootItem.lootTableItem(Items.BONE_MEAL)))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                .of(Items.GLISTERING_MELON_SLICE, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE)))
+                        .when(MatchCompostable.compostableMatches(
+                                ItemPredicate.Builder.item()
+                                        .of(Items.GLISTERING_MELON_SLICE, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE)))
                         .add(LootItem.lootTableItem(Items.GOLD_NUGGET)))
                 .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(1.0F, 2.0F))
                         .when(LootItemRandomChanceCondition.randomChance(0.25F))
                         .add(LootItem.lootTableItem(Items.BROWN_MUSHROOM)
-                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location()
+                                .when(LocationCheck.checkLocation(
+                                        LocationPredicate.Builder.location()
                                                 .setDimension(Level.OVERWORLD)))
                                 .when(WeatherCheck.weather()
                                         .setRaining(true)))
                         .add(LootItem.lootTableItem(Items.BROWN_MUSHROOM)
-                                .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
+                                .when(MatchCompostable.compostableMatches(
+                                        ItemPredicate.Builder.item()
                                                 .of(Items.BROWN_MUSHROOM))))
                         .add(LootItem.lootTableItem(Items.RED_MUSHROOM)
-                                .when(LocationCheck.checkLocation(LocationPredicate.Builder.location()
-                                        .setDimension(Level.OVERWORLD)))
+                                .when(LocationCheck.checkLocation(
+                                        LocationPredicate.Builder.location()
+                                                .setDimension(Level.OVERWORLD)))
                                 .when(WeatherCheck.weather()
                                         .setRaining(true)))
                         .add(LootItem.lootTableItem(Items.RED_MUSHROOM)
-                                .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                        .of(Items.RED_MUSHROOM))))
+                                .when(MatchCompostable.compostableMatches(
+                                        ItemPredicate.Builder.item()
+                                                .of(Items.RED_MUSHROOM))))
                         .add(LootItem.lootTableItem(Items.WARPED_FUNGUS)
-                                .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                        .of(Items.WARPED_FUNGUS))))
+                                .when(MatchCompostable.compostableMatches(
+                                        ItemPredicate.Builder.item()
+                                                .of(Items.WARPED_FUNGUS))))
                         .add(LootItem.lootTableItem(Items.CRIMSON_FUNGUS)
-                                .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                        .of(Items.CRIMSON_FUNGUS))))));
+                                .when(MatchCompostable.compostableMatches(
+                                        ItemPredicate.Builder.item()
+                                                .of(Items.CRIMSON_FUNGUS))))));
     }
 
 }
