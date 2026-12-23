@@ -14,7 +14,7 @@
             "predicate": {
               "items": "#minecraft:saplings"
             },
-            "only_matched": true
+            "require_only": true
           },
           "name": "minecraft:coarse_dirt",
           "weight": 5

@@ -14,12 +14,12 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import java.util.List;
 import java.util.Set;
 
-public record MatchCompostable(ItemPredicate predicate, boolean requireAll, boolean onlyMatched) implements LootItemCondition {
+public record MatchCompostable(ItemPredicate predicate, boolean requireAll, boolean requireOnly) implements LootItemCondition {
 
         public static final Codec<MatchCompostable> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ItemPredicate.CODEC.fieldOf("predicate").forGetter(MatchCompostable::predicate),
             Codec.BOOL.optionalFieldOf("require_all", false).forGetter(MatchCompostable::requireAll),
-            Codec.BOOL.optionalFieldOf("only_matched", false).forGetter(MatchCompostable::onlyMatched)
+            Codec.BOOL.optionalFieldOf("require_only", false).forGetter(MatchCompostable::requireOnly)
     ).apply(instance, MatchCompostable::new));
 
     @Override
@@ -45,7 +45,7 @@ public record MatchCompostable(ItemPredicate predicate, boolean requireAll, bool
             return false;
         }
 
-        if (onlyMatched && !validStacks.stream().allMatch(predicate::matches)) {
+        if (requireOnly && !validStacks.stream().allMatch(predicate::matches)) {
             return false;
         }
 
@@ -63,8 +63,8 @@ public record MatchCompostable(ItemPredicate predicate, boolean requireAll, bool
         return compostableMatches(builder, false, false);
     }
 
-    public static Builder compostableMatches(ItemPredicate.Builder builder, boolean requireAll, boolean onlyMatched) {
-        return () -> new MatchCompostable(builder.build(), requireAll, onlyMatched);
+    public static Builder compostableMatches(ItemPredicate.Builder builder, boolean requireAll, boolean requireOnly) {
+        return () -> new MatchCompostable(builder.build(), requireAll, requireOnly);
     }
 
 }

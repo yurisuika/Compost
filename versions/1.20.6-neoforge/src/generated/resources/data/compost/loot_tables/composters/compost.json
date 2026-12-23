@@ -17,7 +17,7 @@
                 "items": "#minecraft:saplings"
               },
               "require_all": false,
-              "only_matched": true
+              "require_only": true
             }
           ],
           "name": "minecraft:coarse_dirt",

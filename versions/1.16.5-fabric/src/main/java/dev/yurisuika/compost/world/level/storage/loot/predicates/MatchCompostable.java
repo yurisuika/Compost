@@ -20,19 +20,19 @@ import java.util.stream.Collectors;
 public class MatchCompostable implements LootItemCondition {
 
     private final ItemPredicate predicate;
-    private final boolean onlyMatched;
+    private final boolean requireOnly;
 
-    public MatchCompostable(ItemPredicate predicate, boolean onlyMatched) {
+    public MatchCompostable(ItemPredicate predicate, boolean requireOnly) {
         this.predicate = predicate;
-        this.onlyMatched = onlyMatched;
+        this.requireOnly = requireOnly;
     }
 
     public ItemPredicate predicate() {
         return predicate;
     }
 
-    public boolean onlyMatched() {
-        return onlyMatched;
+    public boolean requireOnly() {
+        return requireOnly;
     }
 
     @Override
@@ -58,7 +58,7 @@ public class MatchCompostable implements LootItemCondition {
             return false;
         }
 
-        if (onlyMatched && !validStacks.stream().allMatch(predicate::matches)) {
+        if (requireOnly && !validStacks.stream().allMatch(predicate::matches)) {
             return false;
         }
 
@@ -69,8 +69,8 @@ public class MatchCompostable implements LootItemCondition {
         return compostableMatches(builder, false);
     }
 
-    public static Builder compostableMatches(ItemPredicate.Builder builder, boolean onlyMatched) {
-        return () -> new MatchCompostable(builder.build(), onlyMatched);
+    public static Builder compostableMatches(ItemPredicate.Builder builder, boolean requireOnly) {
+        return () -> new MatchCompostable(builder.build(), requireOnly);
     }
 
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<MatchCompostable> {
@@ -78,16 +78,16 @@ public class MatchCompostable implements LootItemCondition {
         @Override
         public void serialize(JsonObject json, MatchCompostable value, JsonSerializationContext context) {
             json.add("predicate", value.predicate().serializeToJson());
-            if (value.onlyMatched()) {
-                json.addProperty("only_matched", true);
+            if (value.requireOnly()) {
+                json.addProperty("require_only", true);
             }
         }
 
         @Override
         public MatchCompostable deserialize(JsonObject json, JsonDeserializationContext context) {
             ItemPredicate predicate = ItemPredicate.fromJson(GsonHelper.getAsJsonObject(json, "predicate"));
-            boolean onlyMatched = GsonHelper.getAsBoolean(json, "only_matched", false);
-            return new MatchCompostable(predicate, onlyMatched);
+            boolean requireOnly = GsonHelper.getAsBoolean(json, "require_only", false);
+            return new MatchCompostable(predicate, requireOnly);
         }
 
     }
