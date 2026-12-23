@@ -7,6 +7,7 @@ import com.google.gson.JsonSerializationContext;
 import dev.yurisuika.compost.world.level.storage.loot.parameters.CompostLootContextParams;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
@@ -15,9 +16,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 import java.util.List;
 import java.util.Set;
-import java.util.function.Predicate;
 
-public record MatchCompostable(ItemPredicate predicate, boolean matchAll) implements LootItemCondition {
+public record MatchCompostable(ItemPredicate predicate, boolean requireAll, boolean onlyMatched) implements LootItemCondition {
 
     @Override
     public LootItemConditionType getType() {
@@ -32,17 +32,40 @@ public record MatchCompostable(ItemPredicate predicate, boolean matchAll) implem
     @Override
     public boolean test(LootContext context) {
         List<ItemStack> stacks = context.getParamOrNull(CompostLootContextParams.COMPOSTABLES);
-        Predicate<ItemStack> matchesCondition = itemStack -> (itemStack != null) && predicate.matches(itemStack);
+        if (stacks == null || stacks.isEmpty()) {
+            return false;
+        }
 
-        return (stacks != null && !stacks.isEmpty()) && (matchAll ? stacks.stream().allMatch(matchesCondition) : stacks.stream().anyMatch(matchesCondition));
+        List<ItemStack> validStacks = stacks.stream().filter(stack -> stack != null && !stack.isEmpty()).toList();
+
+        if (validStacks.isEmpty()) {
+            return false;
+        }
+
+        if (onlyMatched && !validStacks.stream().allMatch(predicate::matches)) {
+            return false;
+        }
+
+        if (requireAll) {
+            Set<Item> requiredItems = predicate.items;
+
+            if (requiredItems != null && !requiredItems.isEmpty()) {
+                return requiredItems.stream().allMatch(requiredItem -> validStacks.stream()
+                        .anyMatch(itemStack -> itemStack.is(requiredItem) && predicate.matches(itemStack)));
+            }
+
+            return validStacks.stream().anyMatch(predicate::matches);
+        }
+
+        return validStacks.stream().anyMatch(predicate::matches);
     }
 
     public static Builder compostableMatches(ItemPredicate.Builder builder) {
-        return compostableMatches(builder, false);
+        return compostableMatches(builder, false, false);
     }
 
-    public static Builder compostableMatches(ItemPredicate.Builder builder, boolean matchAll) {
-        return () -> new MatchCompostable(builder.build(), matchAll);
+    public static Builder compostableMatches(ItemPredicate.Builder builder, boolean requireAll, boolean onlyMatched) {
+        return () -> new MatchCompostable(builder.build(), requireAll, onlyMatched);
     }
 
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<MatchCompostable> {
@@ -50,16 +73,20 @@ public record MatchCompostable(ItemPredicate predicate, boolean matchAll) implem
         @Override
         public void serialize(JsonObject json, MatchCompostable value, JsonSerializationContext context) {
             json.add("predicate", value.predicate().serializeToJson());
-            if (value.matchAll()) {
-                json.addProperty("match_all", true);
+            if (value.requireAll) {
+                json.addProperty("require_all", true);
+            }
+            if (value.onlyMatched()) {
+                json.addProperty("only_matched", true);
             }
         }
 
         @Override
         public MatchCompostable deserialize(JsonObject json, JsonDeserializationContext context) {
             ItemPredicate predicate = ItemPredicate.fromJson(GsonHelper.getAsJsonObject(json, "predicate"));
-            boolean matchAll = GsonHelper.getAsBoolean(json, "match_all", false);
-            return new MatchCompostable(predicate, matchAll);
+            boolean requireAll =  GsonHelper.getAsBoolean(json, "require_all", false);
+            boolean onlyMatched = GsonHelper.getAsBoolean(json, "only_matched", false);
+            return new MatchCompostable(predicate, requireAll, onlyMatched);
         }
 
     }

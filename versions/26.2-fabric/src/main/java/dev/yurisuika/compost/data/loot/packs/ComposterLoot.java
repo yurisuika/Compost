@@ -32,7 +32,7 @@ public record ComposterLoot(HolderLookup.Provider registries) implements LootTab
                         .add(LootItem.lootTableItem(Items.COARSE_DIRT)
                                 .setWeight(5)
                                 .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                        .of(registries.lookupOrThrow(Registries.ITEM), ItemTags.SAPLINGS), true))))
+                                        .of(registries.lookupOrThrow(Registries.ITEM), ItemTags.SAPLINGS), false, true))))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .when(LootItemRandomChanceCondition.randomChance(0.5F))

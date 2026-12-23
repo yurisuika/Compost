@@ -28,7 +28,7 @@ public record ComposterLoot(LootTableSubProvider.Context context) implements Loo
                         .add(LootItem.lootTableItem(Items.COARSE_DIRT)
                                 .setWeight(5)
                                 .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                        .of(lookup, ItemTags.SAPLINGS), true))))
+                                        .of(lookup, ItemTags.SAPLINGS), false, true))))
                 .withPool(LootPool.lootPool()
                         .setRolls(ContextIntProviders.exactly(1))
                         .when(LootItemRandomChanceCondition.randomChance(0.5F))

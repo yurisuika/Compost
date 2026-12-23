@@ -17,7 +17,8 @@
               "predicate": {
                 "tag": "minecraft:saplings"
               },
-              "match_all": true
+              "require_all": false,
+              "only_matched": true
             }
           ],
           "weight": 5,

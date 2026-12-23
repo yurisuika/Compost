@@ -31,7 +31,7 @@ public class ComposterLoot implements Consumer<BiConsumer<ResourceLocation, Loot
                         .add(LootItem.lootTableItem(Items.COARSE_DIRT)
                                 .setWeight(5)
                                 .when(MatchCompostable.compostableMatches(ItemPredicate.Builder.item()
-                                        .of(ItemTags.SAPLINGS), true))))
+                                        .of(ItemTags.SAPLINGS), false, true))))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .when(LootItemRandomChanceCondition.randomChance(0.5F))

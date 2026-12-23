@@ -15,24 +15,24 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 import java.util.List;
 import java.util.Set;
-import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public class MatchCompostable implements LootItemCondition {
 
     private final ItemPredicate predicate;
-    private final boolean matchAll;
+    private final boolean onlyMatched;
 
-    public MatchCompostable(ItemPredicate predicate, boolean matchAll) {
+    public MatchCompostable(ItemPredicate predicate, boolean onlyMatched) {
         this.predicate = predicate;
-        this.matchAll = matchAll;
+        this.onlyMatched = onlyMatched;
     }
 
     public ItemPredicate predicate() {
         return predicate;
     }
 
-    public boolean matchAll() {
-        return matchAll;
+    public boolean onlyMatched() {
+        return onlyMatched;
     }
 
     @Override
@@ -48,17 +48,29 @@ public class MatchCompostable implements LootItemCondition {
     @Override
     public boolean test(LootContext context) {
         List<ItemStack> stacks = context.getParamOrNull(CompostLootContextParams.COMPOSTABLES);
-        Predicate<ItemStack> matchesCondition = itemStack -> (itemStack != null) && predicate.matches(itemStack);
+        if (stacks == null || stacks.isEmpty()) {
+            return false;
+        }
 
-        return (stacks != null && !stacks.isEmpty()) && (matchAll ? stacks.stream().allMatch(matchesCondition) : stacks.stream().anyMatch(matchesCondition));
+        List<ItemStack> validStacks = stacks.stream().filter(stack -> stack != null && !stack.isEmpty()).collect(Collectors.toList());
+
+        if (validStacks.isEmpty()) {
+            return false;
+        }
+
+        if (onlyMatched && !validStacks.stream().allMatch(predicate::matches)) {
+            return false;
+        }
+
+        return validStacks.stream().anyMatch(predicate::matches);
     }
 
     public static Builder compostableMatches(ItemPredicate.Builder builder) {
         return compostableMatches(builder, false);
     }
 
-    public static Builder compostableMatches(ItemPredicate.Builder builder, boolean matchAll) {
-        return () -> new MatchCompostable(builder.build(), matchAll);
+    public static Builder compostableMatches(ItemPredicate.Builder builder, boolean onlyMatched) {
+        return () -> new MatchCompostable(builder.build(), onlyMatched);
     }
 
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<MatchCompostable> {
@@ -66,16 +78,16 @@ public class MatchCompostable implements LootItemCondition {
         @Override
         public void serialize(JsonObject json, MatchCompostable value, JsonSerializationContext context) {
             json.add("predicate", value.predicate().serializeToJson());
-            if (value.matchAll()) {
-                json.addProperty("match_all", true);
+            if (value.onlyMatched()) {
+                json.addProperty("only_matched", true);
             }
         }
 
         @Override
         public MatchCompostable deserialize(JsonObject json, JsonDeserializationContext context) {
             ItemPredicate predicate = ItemPredicate.fromJson(GsonHelper.getAsJsonObject(json, "predicate"));
-            boolean matchAll = GsonHelper.getAsBoolean(json, "match_all", false);
-            return new MatchCompostable(predicate, matchAll);
+            boolean onlyMatched = GsonHelper.getAsBoolean(json, "only_matched", false);
+            return new MatchCompostable(predicate, onlyMatched);
         }
 
     }
