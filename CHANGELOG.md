@@ -1,7 +1,7 @@
 Introducing strict compostable matching!
 
 Changes:
-- Added optional `require_all` predicate to `match_compostable` condition to check whether all items set in the `items` predicate match the composted items (1.17+).
-- Added optional `require_only` predicate to `match_compostable` condition to check whether all composted items match the items set in the `items` predicate.
-- Changed `match_compostable` condition to make `items` predicate required (no point in it being optional).
+- Added optional `mode` predicate to `match_compostable` condition to offer stricter matching against the `items` predicate. Options are `any`, `any_only`, `all`, or `all_only` (defaults to `any`).
+- Changed `match_compostable` condition in 1.16 to use a list of `item` predicates under `predicates` (ItemPredicate uses a singular item in this version).
+- Changed `match_compostable` condition to ensure `items` predicate is required in all versions (no point in it being optional).
 - Changed default data pack to showcase the new predicate and some other improvements.
